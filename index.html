@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logan's Vibe Checker</title>
+<style>
+body { font-family: sans-serif; background: #f0f0f0; padding: 20px; }
+.card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+h1 { font-size: 1.2rem; border-left: 5px solid #ff4500; padding-left: 10px; }
+input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+button { width: 100%; padding: 10px; background: #ff4500; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+.item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+.item.danger { background: #ffcccc; color: #cc0000; font-weight: bold; animation: blink 1s infinite; }
+@keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+.delete-btn { background: #ddd; color: #333; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; border: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>賞味期限バイブス管理</h1>
+<input type="text" id="foodName" placeholder="食品名（例：納豆）">
+<input type="date" id="expDate">
+<button onclick="addItem()">リストに追加（損を阻止！）</button>
+
+<div id="list" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+// 保存されたデータを読み込み
+let items = JSON.parse(localStorage.getItem('logan_kigen')) || [];
+
+function save() {
+localStorage.setItem('logan_kigen', JSON.stringify(items));
+render();
+}
+
+function addItem() {
+const name = document.getElementById('foodName').value;
+const date = document.getElementById('expDate').value;
+if (!name || !date) return alert("入力して！");
+
+items.push({ name, date });
+items.sort((a, b) => new Date(a.date) - new Date(b.date)); // 日付順に並び替え
+document.getElementById('foodName').value = '';
+save();
+}
+
+function deleteItem(index) {
+items.splice(index, 1);
+save();
+}
+
+function render() {
+const list = document.getElementById('list');
+const today = new Date().setHours(0, 0, 0, 0);
+list.innerHTML = '';
+
+items.forEach((item, index) => {
+const itemDate = new Date(item.date).getTime();
+const isDanger = itemDate <= today; // 今日以前なら「損」確定バイブス
+
+const div = document.createElement('div');
+div.className = `item ${isDanger ? 'danger' : ''}`;
+div.innerHTML = `
+<span>${isDanger ? '⚠️ ' : ''}${item.name} (${item.date})</span>
+<button class="delete-btn" onclick="deleteItem(${index})">完食</button>
+`;
+list.appendChild(div);
+});
+}
+
+render();
+</script>
+
+</body>
+</html>
+
